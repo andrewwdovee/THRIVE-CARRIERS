@@ -191,6 +191,11 @@ body {
 .tc-key { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
 .tc-key input { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); padding: 6px 10px; min-width: 0; width: 220px; max-width: 100%; }
 .tc-key input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.tc-range-custom { display: inline-flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: end; }
+.tc-range-custom input { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 5px 8px; }
+.tc-range-custom input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.tc-range-text { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); align-self: center; font-variant-numeric: tabular-nums; }
+.tc-range-text b { color: var(--color-accent); font-weight: var(--cds-font-weight-medium); }
 .tc-roi-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; max-width: 90ch; }
 .tc-roi-note b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
 .tc-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid currentColor; }
@@ -280,7 +285,27 @@ body {
     <label for="f-state">State
       <select id="f-state" class="dash-select" data-draw="filter" data-param="state" data-all="All states" data-source="facets"></select>
     </label>
+    <label for="f-range">Date range
+      <select id="f-range" class="dash-select">
+        <option value="all">All dates</option>
+        <option value="this-week">This week</option>
+        <option value="last-week">Last week</option>
+        <option value="last-7">Last 7 days</option>
+        <option value="last-30">Last 30 days</option>
+        <option value="this-month">This month</option>
+        <option value="last-month">Last month</option>
+        <option value="this-quarter">This quarter</option>
+        <option value="last-quarter">Last quarter</option>
+        <option value="this-year">This year</option>
+        <option value="custom">Custom range…</option>
+      </select>
+    </label>
+    <span class="tc-range-custom" id="f-custom" hidden>
+      <label for="f-from">From <input type="date" id="f-from"></label>
+      <label for="f-to">To <input type="date" id="f-to"></label>
+    </span>
     <button type="button" class="tc-btn" id="f-reset">Clear filters</button>
+    <span class="tc-range-text" id="f-range-text" data-draw="rangeText" data-source="dataSpan"></span>
   </div>
 
   <section class="tc-kpis" id="kpis" aria-label="Headline numbers">
@@ -791,7 +816,7 @@ window.dash = (() => {
   const raw = { policies: { status: 'loading', data: [] }, calls: { status: 'loading', data: [] } };
   const calcs = {}; const draws = {}; const onDatas = [];
   let cache = {};
-  const defaults = { campaign: '', agent: '', state: '', target: '' };
+  const defaults = { campaign: '', agent: '', state: '', target: '', range: 'all', from: '', to: '' };
   let params = { ...defaults };
   let ready = false;
   const data = (id) => {
@@ -972,6 +997,7 @@ window.TC = (() => {
     });
   };
   const apply = (rows, p) => rows.filter((r) =>
+    (!p.from || (r.day && r.day >= p.from)) && (!p.to || (r.day && r.day <= p.to)) &&
     (!p.campaign || r.campaign === p.campaign) && (!p.target || r.target === p.target) && (!p.agent || r.agent === p.agent) && (!p.state || (p.state === '(none)' ? !r.state : r.state === p.state)));
   const summarize = (rows) => {
     const billable = rows.filter((r) => r.billable).length;
@@ -1137,6 +1163,13 @@ dash.calc('facets', {
       for (const [value, rs] of d3.groups(rows.filter((r) => kind !== 'target' || r.target != null), (r) => r[key])) out.push({ kind, value: value || '(none)', calls: rs.length });
     }
     return out.sort((a, b) => b.calls - a.calls);
+  }
+});
+dash.calc('dataSpan', {
+  inputs: ['policies', 'calls'], title: 'Dates in the data', description: 'First and last call day across all uploads, Eastern time.',
+  fn: (policies, calls) => {
+    const days = TC.norm(TC.merge(policies, calls)).map((r) => r.day).filter(Boolean).sort();
+    return [{ first: days[0] || null, last: days[days.length - 1] || null }];
   }
 });
 dash.calc('kpis', {
@@ -1368,6 +1401,81 @@ dash.draw('filter', (sel) => {
   sel.onchange = () => dash.setParams({ [kind]: sel.value || '' });
 });
 document.querySelectorAll('#f-reset').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
+
+// Date range: preset periods are worked out from today in US Eastern time; weeks start Monday.
+const TC_range = (() => {
+  const etDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const utc = (y, m, d) => new Date(Date.UTC(y, m, d));
+  const resolve = (key) => {
+    const [y, m, d] = etDay.format(new Date()).split('-').map(Number);
+    const today = utc(y, m - 1, d);
+    const add = (dt, n) => { const x = new Date(dt); x.setUTCDate(x.getUTCDate() + n); return x; };
+    const monday = add(today, -((today.getUTCDay() + 6) % 7));
+    const q = Math.floor((m - 1) / 3);
+    switch (key) {
+      case 'this-week': return { from: iso(monday), to: iso(add(monday, 6)) };
+      case 'last-week': return { from: iso(add(monday, -7)), to: iso(add(monday, -1)) };
+      case 'last-7': return { from: iso(add(today, -6)), to: iso(today) };
+      case 'last-30': return { from: iso(add(today, -29)), to: iso(today) };
+      case 'this-month': return { from: iso(utc(y, m - 1, 1)), to: iso(utc(y, m, 0)) };
+      case 'last-month': return { from: iso(utc(y, m - 2, 1)), to: iso(utc(y, m - 1, 0)) };
+      case 'this-quarter': return { from: iso(utc(y, q * 3, 1)), to: iso(utc(y, q * 3 + 3, 0)) };
+      case 'last-quarter': return { from: iso(utc(y, q * 3 - 3, 1)), to: iso(utc(y, q * 3, 0)) };
+      case 'this-year': return { from: `${y}-01-01`, to: `${y}-12-31` };
+      default: return { from: '', to: '' };
+    }
+  };
+  const fmt = (v) => d3.utcFormat('%b %-d, %Y')(new Date(v + 'T00:00:00Z'));
+  return { resolve, fmt };
+})();
+const syncRangeControls = () => {
+  const p = dash.params();
+  document.querySelectorAll('#f-range').forEach((el) => { el.value = p.range || 'all'; });
+  document.querySelectorAll('#f-custom').forEach((el) => { el.hidden = p.range !== 'custom'; });
+  document.querySelectorAll('#f-from').forEach((el) => { if (document.activeElement !== el) el.value = p.from || ''; });
+  document.querySelectorAll('#f-to').forEach((el) => { if (document.activeElement !== el) el.value = p.to || ''; });
+};
+document.querySelectorAll('#f-range').forEach((el) => el.addEventListener('change', () => {
+  if (el.value === 'custom') {
+    const span = dash.data('dataSpan'); const s0 = span.status === 'ok' && span.data ? span.data[0] : {};
+    const p = dash.params();
+    dash.setParams({ range: 'custom', from: p.from || s0.first || '', to: p.to || s0.last || '' });
+  } else {
+    dash.setParams({ range: el.value, ...TC_range.resolve(el.value) });
+  }
+}));
+const customChanged = () => {
+  const f = document.querySelector('#f-from'), t = document.querySelector('#f-to');
+  // A date being typed fires change before it is whole; only take complete, valid dates.
+  const ok = (el) => !el.value || (/^\d{4}-\d{2}-\d{2}$/.test(el.value) && el.validity.valid && el.value >= '2000-01-01');
+  if (!ok(f) || !ok(t)) return;
+  let from = f.value, to = t.value;
+  if (from && to && from > to) [from, to] = [to, from];
+  dash.setParams({ range: 'custom', from, to });
+};
+document.querySelectorAll('#f-from, #f-to').forEach((el) => {
+  el.addEventListener('change', customChanged);
+  el.addEventListener('blur', syncRangeControls);
+});
+dash.onData(syncRangeControls);
+document.addEventListener('visibilitychange', () => {
+  const p = dash.params();
+  if (document.hidden || !p.range || p.range === 'all' || p.range === 'custom') return;
+  const r = TC_range.resolve(p.range);
+  if (r.from !== p.from || r.to !== p.to) dash.setParams(r);
+});
+dash.draw('rangeText', (el) => {
+  const p = dash.params();
+  el.replaceChildren();
+  const span = dash.data('dataSpan'); const s0 = span.status === 'ok' && span.data ? span.data[0] : null;
+  if (!p.from && !p.to) {
+    if (s0 && s0.first) el.append('Showing all dates: ', Object.assign(document.createElement('b'), { textContent: `${TC_range.fmt(s0.first)} – ${TC_range.fmt(s0.last)}` }));
+    return;
+  }
+  el.append('Showing ', Object.assign(document.createElement('b'), { textContent: `${p.from ? TC_range.fmt(p.from) : 'start'} – ${p.to ? TC_range.fmt(p.to) : 'today'}` }));
+  if (s0 && s0.first && ((p.to && p.to < s0.first) || (p.from && p.from > s0.last))) el.append(` · no calls in this range (data covers ${TC_range.fmt(s0.first)} – ${TC_range.fmt(s0.last)})`);
+});
 
 dash.onData(() => {
   const d = dash.data('byCode');
@@ -2073,7 +2181,7 @@ dash.start();
   const take = (id, map, n) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data.slice(0, n || 999).map(map) : []; };
   function snapshot() {
     const k = dash.data('kpis'); const kp = k.status === 'ok' && k.data ? k.data[0] : null;
-    const p = dash.params(); const filters = Object.entries(p).filter(([, v]) => v).map(([a, b]) => `${a} = ${b}`);
+    const p = dash.params(); const filters = Object.entries(p).filter(([k, v]) => v && !(k === 'range' && v === 'all')).map(([a, b]) => `${a} = ${b}`);
     return {
       date_range_eastern: kp ? `${kp.firstDay} to ${kp.lastDay}` : null,
       filters_applied: filters.length ? filters : 'none (all data)',
