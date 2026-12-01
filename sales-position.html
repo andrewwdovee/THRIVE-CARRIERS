@@ -18,6 +18,23 @@
 <meta property="og:description" content="Take 5–7 inbound calls a day with the Thrive Companies system. Watch the video and apply." />
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="Join Thrive Companies" />
+<!-- Meta Pixel Code - Page View (the Lead event fires from the form script when the application is submitted) -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1905224524224630');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1905224524224630&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://assets.calendly.com" />
@@ -469,7 +486,7 @@ const QUESTIONS = [
       return;
     }
     if(e.data.event!=='calendly.event_scheduled' || !CONFIRMED_URL) return;
-    const q=new URLSearchParams(); if(data.first_name) q.set('first_name',data.first_name);
+    const q=new URLSearchParams(); q.set('booked','1'); if(data.first_name) q.set('first_name',data.first_name);
     ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>{ if(params.get(k)) q.set(k,params.get(k)); });
     // Mark this lead as "Booked" in the sheet
     const p=e.data.payload||{};
@@ -489,6 +506,7 @@ const QUESTIONS = [
     const payload=Object.assign({}, data, { source:`${COMPANY} sales-position page`, submitted_at:new Date().toISOString(), page:location.href });
     ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','pipeline','el','fbclid','gclid'].forEach(k=>{ if(params.get(k)) payload[k]=params.get(k); });
     sendLead(payload);   // sent in the background so the calendar still appears instantly
+    if(window.fbq) fbq('track', 'Lead');   // Meta Pixel: application submitted
     finish();
   }
   show(0,false);
