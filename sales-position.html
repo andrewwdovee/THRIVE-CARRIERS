@@ -147,7 +147,8 @@ select.txt option{background:#111;color:var(--text)}
 /* Results */
 .results{padding:90px 0 40px;text-align:center}
 .kicker{font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-text);font-weight:500}
-.results h2{font-weight:300;font-size:clamp(26px,3.4vw,36px);margin:12px 0 44px;letter-spacing:-.01em}
+.results h2{font-weight:300;font-size:clamp(26px,3.4vw,36px);margin:12px 0 14px;letter-spacing:-.01em}
+.results-sub{max-width:620px;margin:0 auto 44px;color:var(--muted);font-size:17px;line-height:1.65}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;text-align:left}
 .tcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;padding:30px;background:linear-gradient(180deg,var(--card-2),var(--card))}
 .tvid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;cursor:pointer;box-shadow:0 8px 24px -10px rgba(0,0,0,.8)}
@@ -166,6 +167,8 @@ select.txt option{background:#111;color:var(--text)}
 .tcard blockquote{margin:0;color:var(--muted);font-size:17px;line-height:1.75;flex:1}
 .tcard .who{border-top:1px solid var(--line-soft);margin-top:26px;padding-top:20px;color:var(--gold-text);font-size:16px;font-weight:400}
 .tcard.bare{padding:12px}
+.tcard h3{margin-bottom:26px}
+.tcard .who{margin-top:auto}
 .tvid.live{cursor:default}
 
 /* CTA */
@@ -192,7 +195,8 @@ footer a:hover{color:var(--gold-text)}
   .caption{margin:18px auto 24px;font-size:15px}
   /* testimonials: swipeable row instead of a long stack */
   .results{padding:64px 0 24px}
-  .results h2{margin-bottom:28px}
+  .results h2{margin-bottom:12px}
+  .results-sub{font-size:15.5px;margin-bottom:28px}
   .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -16px;padding:0 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .grid::-webkit-scrollbar{display:none}
   .tcard{flex:0 0 86%;scroll-snap-align:center;padding:18px}
@@ -240,8 +244,9 @@ footer a:hover{color:var(--gold-text)}
 
   <section class="results">
     <div class="wrap wide">
-      <div class="kicker">Results</div>
-      <h2>See what others have to say</h2>
+      <div class="kicker">Get To Know Our Agents</div>
+      <h2>Real Agents. Real Results. Real Careers.</h2>
+      <p class="results-sub">Different backgrounds, different goals, one powerful system. Hear directly from the agents building their careers at Thrive.</p>
       <div class="grid" id="grid"></div>
       <p class="swipe">Swipe for more →</p>
     </div>
@@ -272,12 +277,12 @@ const COMPANY = "Thrive Companies";
    title / quote / name are optional: leave "" to hide that line on the card.
    thumb: custom thumbnail image (optional)   length: e.g. "3:22" (only used with a thumb) */
 const TESTIMONIALS = [
-  { video:"https://www.loom.com/share/f086ad7708ec4519b6d3460b3be63d94", title:"[Result Headline — e.g. Came From Another IMO]", quote:"[Subheading / agent quote goes here. What they were doing before Thrive and the result they've had.]", name:"Oscar Valencia", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/e1ac5d8e13994ebbaefd38ac418aa35c", title:"[Result Headline — e.g. No Sales Background]", quote:"[Subheading / agent quote goes here. What they were doing before Thrive and the result they've had.]", name:"Joey Rodas", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/631dfddc617446f8834b00749729f7ef", title:"[Result Headline — e.g. Left Their 9-to-5]", quote:"[Subheading / agent quote goes here. What they were doing before Thrive and the result they've had.]", name:"Renato Miller", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/bb7f9aaed6694dc589a215795787f209", title:"[Result Headline — e.g. Top Producer]", quote:"[Subheading / agent quote goes here. What they were doing before Thrive and the result they've had.]", name:"Angela Auspen", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/0f4df68d896e47c88adf3069d5674f2f", title:"[Result Headline — e.g. Hit $15K+ A Month]", quote:"[Subheading / agent quote goes here. What they were doing before Thrive and the result they've had.]", name:"Michael Snyder", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/1dbaf35ab00245bd96bd90bcac3c0715", title:"[Result Headline]", quote:"[Subheading / agent quote goes here. What they were doing before Thrive and the result they've had.]", name:"Chris Styles", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/f086ad7708ec4519b6d3460b3be63d94", title:"How Oscar Valencia Scaled From $150K to $750K a Month in Just 3 Months", quote:"", name:"Oscar Valencia", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/e1ac5d8e13994ebbaefd38ac418aa35c", title:"How Joey Rodas Built a Profitable Six-Figure Insurance Business From Maui, Hawaii", quote:"", name:"Joey Rodas", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/631dfddc617446f8834b00749729f7ef", title:"How Renato Miller Achieved $30,000 Sales Weeks While Building a Successful Team", quote:"", name:"Renato Miller", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/bb7f9aaed6694dc589a215795787f209", title:"How Angela Auspen Built a Remote Sales Career and Is Working Toward Buying Her First Home", quote:"", name:"Angela Auspen", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/0f4df68d896e47c88adf3069d5674f2f", title:"How Michael Snyder Left State Farm and Tripled His Income", quote:"", name:"Michael Snyder", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/1dbaf35ab00245bd96bd90bcac3c0715", title:"How Chris Styles Sold $150,000 in Life Insurance in a Single Month Taking Inbound Calls", quote:"", name:"Chris Styles", thumb:"", length:"" },
 ];
 
 /* Application questions (one per screen, typeform style) */
