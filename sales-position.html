@@ -165,6 +165,8 @@ select.txt option{background:#111;color:var(--text)}
 .tcard h3{font-weight:400;font-size:20px;line-height:1.35;margin:26px 0 16px}
 .tcard blockquote{margin:0;color:var(--muted);font-size:17px;line-height:1.75;flex:1}
 .tcard .who{border-top:1px solid var(--line-soft);margin-top:26px;padding-top:20px;color:var(--gold-text);font-size:16px;font-weight:400}
+.tcard.bare{padding:12px}
+.tvid.live{cursor:default}
 
 /* CTA */
 .cta-wrap{text-align:center;padding:50px 0 100px}
@@ -193,6 +195,7 @@ footer a:hover{color:var(--gold-text)}
   .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -16px;padding:0 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .grid::-webkit-scrollbar{display:none}
   .tcard{flex:0 0 86%;scroll-snap-align:center;padding:18px}
+  .tcard.bare{padding:8px}
   .tcard h3{font-size:18px;margin-top:20px}
   .tcard blockquote{font-size:16px;line-height:1.65}
   .swipe{display:block}
@@ -264,17 +267,16 @@ const CONFIRMED_URL = "confirmed.html";   // page people go to after booking a t
 const THANK_YOU_URL = "";   // no middle page: booking happens in the application box
 const COMPANY = "Thrive Companies";
 
-/* Testimonial cards. Replace the placeholders with your real agents.
-   video: YouTube/Vimeo/Wistia/Loom/.mp4 URL (optional)
-   thumb: thumbnail image URL (optional; YouTube thumbs are automatic)
-   length: label on the player bar, e.g. "3:22"                        */
+/* Testimonial cards. Loom and .mp4 videos show their own preview and play in place.
+   title / quote / name are optional: leave "" to hide that line on the card.
+   thumb: custom thumbnail image (optional)   length: e.g. "3:22" (only used with a thumb) */
 const TESTIMONIALS = [
-  { title:"[Result Headline — e.g. First Month Numbers]", quote:"[Agent quote goes here. What they were doing before Thrive, what changed when they started taking inbound calls, and the result they've had.]", name:"[Agent Name]", video:"", thumb:"", length:"0:00" },
-  { title:"[Result Headline — e.g. Came From Another IMO]", quote:"[Agent quote goes here. Talk about the calls, the 30% close rate, the training and the team.]", name:"[Agent Name]", video:"", thumb:"", length:"0:00" },
-  { title:"[Result Headline — e.g. No Sales Background]", quote:"[Agent quote goes here. Keep it in their own words. Real, specific stories convert best.]", name:"[Agent Name]", video:"", thumb:"", length:"0:00" },
-  { title:"[Result Headline]", quote:"[Agent quote goes here.]", name:"[Agent Name]", video:"", thumb:"", length:"0:00" },
-  { title:"[Result Headline]", quote:"[Agent quote goes here.]", name:"[Agent Name]", video:"", thumb:"", length:"0:00" },
-  { title:"[Result Headline]", quote:"[Agent quote goes here.]", name:"[Agent Name]", video:"", thumb:"", length:"0:00" },
+  { video:"https://pub-c7fb7e5bc510482e827f13986bc30648.r2.dev/testimonial-1.mp4", title:"", quote:"", name:"", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/f086ad7708ec4519b6d3460b3be63d94", title:"", quote:"", name:"", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/e1ac5d8e13994ebbaefd38ac418aa35c", title:"", quote:"", name:"", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/631dfddc617446f8834b00749729f7ef", title:"", quote:"", name:"", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/bb7f9aaed6694dc589a215795787f209", title:"", quote:"", name:"", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/0f4df68d896e47c88adf3069d5674f2f", title:"", quote:"", name:"", thumb:"", length:"" },
 ];
 
 /* Application questions (one per screen, typeform style) */
@@ -300,14 +302,14 @@ const QUESTIONS = [
     let m;
     if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/))) return {t:'if',src:`https://www.youtube.com/embed/${m[1]}?rel=0&modestbranding=1&playsinline=1`,yt:m[1]};
     if((m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/))) return {t:'if',src:`https://player.vimeo.com/video/${m[1]}?title=0&byline=0&portrait=0`};
-    if((m=u.match(/loom\.com\/(?:share|embed)\/(\w+)/))) return {t:'if',src:`https://www.loom.com/embed/${m[1]}`};
+    if((m=u.match(/loom\.com\/(?:share|embed)\/(\w+)/))) return {t:'if',src:`https://www.loom.com/embed/${m[1]}?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true`};
     if((m=u.match(/wistia\.(?:com|net)\/(?:medias|embed\/iframe)\/(\w+)/))) return {t:'if',src:`https://fast.wistia.net/embed/iframe/${m[1]}?videoFoam=true`};
     if(/\.(mp4|webm|mov)(\?|$)/i.test(u)) return {t:'v',src:u};
     return {t:'if',src:u};
   }
   function player(u, autoplay){
     const e=embed(u); let el;
-    if(e.t==='v'){ el=document.createElement('video'); el.controls=true; el.playsInline=true; if(autoplay) el.autoplay=true; el.src=e.src; }
+    if(e.t==='v'){ el=document.createElement('video'); el.controls=true; el.playsInline=true; if(autoplay){ el.autoplay=true; el.src=e.src; } else { el.preload='metadata'; el.src=e.src+(e.src.includes('#')?'':'#t=0.1'); } }
     else { el=document.createElement('iframe'); el.allow='autoplay; fullscreen; picture-in-picture; encrypted-media'; el.allowFullscreen=true; el.title=COMPANY+' video';
       el.src = autoplay ? e.src+(e.src.includes('?')?'&':'?')+'autoplay=1' : e.src; }
     return el;
@@ -336,21 +338,27 @@ const QUESTIONS = [
   const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const grid=$('#grid');
   TESTIMONIALS.forEach(t=>{
+    if(!t.video && !t.title) return;
     const yt = t.video && embed(t.video).yt;
     const thumb = t.thumb || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
-    const card=document.createElement('article'); card.className='tcard';
+    const live = t.video && !thumb;   // Loom / mp4: show the real player with its own preview
+    const text = t.title || t.quote || t.name;
+    const card=document.createElement('article'); card.className='tcard'+(text?'':' bare');
     card.innerHTML=`
-      <div class="tvid" role="button" tabindex="0" aria-label="Play testimonial video">
-        ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : `<div class="ph"></div>`}
+      <div class="tvid${live?' live':''}" ${live?'':'role="button" tabindex="0" aria-label="Play testimonial video"'}>
+        ${live ? '' : `${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : `<div class="ph"></div>`}
         <div class="tplay"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M15 9 1 17V1z" fill="#fff"/></svg></div>
-        <div class="tbar"><span>${esc(t.length||'')}</span><span class="track"></span><span class="dots">•••</span></div>
+        <div class="tbar"><span>${esc(t.length||'')}</span><span class="track"></span><span class="dots">•••</span></div>`}
       </div>
-      <h3>${esc(t.title)}</h3>
-      <blockquote>“${esc(t.quote)}”</blockquote>
-      <div class="who">${esc(t.name)} · ${COMPANY}</div>`;
+      ${t.title ? `<h3>${esc(t.title)}</h3>` : ''}
+      ${t.quote ? `<blockquote>“${esc(t.quote)}”</blockquote>` : ''}
+      ${t.name ? `<div class="who">${esc(t.name)} · ${COMPANY}</div>` : ''}`;
     const v=card.querySelector('.tvid');
-    const play=()=>{ if(!t.video) return; v.innerHTML=''; v.appendChild(player(t.video,true)); v.style.cursor='default'; };
-    v.addEventListener('click',play); v.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();play();} });
+    if(live){ const el=player(t.video,false); el.loading='lazy'; v.appendChild(el); }
+    else {
+      const play=()=>{ if(!t.video) return; v.innerHTML=''; v.appendChild(player(t.video,true)); v.style.cursor='default'; };
+      v.addEventListener('click',play); v.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();play();} });
+    }
     grid.appendChild(card);
   });
 
