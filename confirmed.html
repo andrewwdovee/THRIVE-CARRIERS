@@ -108,7 +108,8 @@ h1{margin:20px auto 0;max-width:760px;font-style:italic;font-weight:800;font-siz
 footer{text-align:center;color:var(--dim);font-size:12.5px;padding:0 20px 40px;line-height:1.6}
 footer p{max-width:760px;margin:0 auto 8px}
 
-@media (max-width:960px){ .grid{grid-template-columns:repeat(2,1fr)} }
+.grid>.tcard:last-child:nth-child(3n+1){grid-column:2}
+@media (max-width:960px){ .grid{grid-template-columns:repeat(2,1fr)} .grid>.tcard:last-child:nth-child(3n+1){grid-column:auto} }
 @media (max-width:640px){
   .wrap{padding:0 16px}
   .logo{width:150px;margin-top:28px}
@@ -172,6 +173,7 @@ const TESTIMONIALS = [
   { video:"https://www.loom.com/share/631dfddc617446f8834b00749729f7ef", title:"", name:"", thumb:"", length:"" },
   { video:"https://www.loom.com/share/bb7f9aaed6694dc589a215795787f209", title:"", name:"", thumb:"", length:"" },
   { video:"https://www.loom.com/share/0f4df68d896e47c88adf3069d5674f2f", title:"", name:"", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/1dbaf35ab00245bd96bd90bcac3c0715", title:"", name:"", thumb:"", length:"" },
 ];
 /* ==================================================================== */
 
