@@ -99,8 +99,9 @@ h1{margin:20px auto 0;max-width:760px;font-style:italic;font-weight:800;font-siz
 .tbar .track{flex:1;height:1.5px;background:rgba(255,255,255,.55);position:relative}
 .tbar .track:before{content:"";position:absolute;left:0;top:50%;width:6px;height:6px;border-radius:50%;background:#fff;transform:translate(-2px,-50%)}
 .tbar .dots{letter-spacing:2px;font-weight:700}
-.tcard h3{font-weight:400;font-size:16.5px;line-height:1.35;margin:18px 0 0;color:#ECE9E2}
-.tcard .who{margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--gold-text);font-size:14px}
+.tcard h3{font-weight:500;font-size:19px;line-height:1.25;margin:18px 0 0;color:#ECE9E2}
+.tcard .tsub{margin:8px 0 0;color:var(--gold-text);font-size:14.5px;line-height:1.5;font-weight:400;flex:1}
+.tcard .who{margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--muted);font-size:14px}
 .tcard.bare{padding:10px}
 .tvid.live{cursor:default}
 .swipe{display:none;margin:14px 0 0;text-align:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-text)}
@@ -126,7 +127,8 @@ footer p{max-width:760px;margin:0 auto 8px}
   .tcard{flex:0 0 86%;scroll-snap-align:center;padding:10px}
   .tcard.bare{padding:8px}
   .swipe{display:block}
-  .tcard h3{font-size:14.5px}
+  .tcard h3{font-size:17px}
+  .tcard .tsub{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -167,12 +169,12 @@ const COMPANY = "Thrive Companies";
 /* Horizontal (16:9) testimonial cards. Loom and .mp4 videos show their own preview and play in place.
    title / name are optional: leave "" to hide that line.   thumb: custom thumbnail (optional) */
 const TESTIMONIALS = [
-  { video:"https://www.loom.com/share/1dbaf35ab00245bd96bd90bcac3c0715", title:"How Chris Styles Sold $150,000 in Life Insurance in a Single Month Taking Inbound Calls", name:"Chris Styles", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/f086ad7708ec4519b6d3460b3be63d94", title:"How Oscar Valencia Scaled From $150K to $750K a Month in Just 3 Months", name:"Oscar Valencia", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/e1ac5d8e13994ebbaefd38ac418aa35c", title:"How Joey Rodas Built a Profitable Six-Figure Insurance Business From Maui, Hawaii", name:"Joey Rodas", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/631dfddc617446f8834b00749729f7ef", title:"How Renato Miller Achieved $30,000 Sales Weeks While Building a Successful Team", name:"Renato Miller", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/bb7f9aaed6694dc589a215795787f209", title:"How Angela Auspen Built a Remote Sales Career and Is Working Toward Buying Her First Home", name:"Angela Auspen", thumb:"", length:"" },
-  { video:"https://www.loom.com/share/0f4df68d896e47c88adf3069d5674f2f", title:"How Michael Snyder Left State Farm and Tripled His Income", name:"Michael Snyder", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/1dbaf35ab00245bd96bd90bcac3c0715", title:"$150K Sold In One Month", sub:"How Chris Styles Sold $150,000 in Life Insurance in a Single Month Taking Inbound Calls.", name:"Chris Styles", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/f086ad7708ec4519b6d3460b3be63d94", title:"$150K To $750K A Month", sub:"How Oscar Valencia Scaled From $150K to $750K a Month in Just 3 Months.", name:"Oscar Valencia", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/e1ac5d8e13994ebbaefd38ac418aa35c", title:"Six Figures From Maui", sub:"How Joey Rodas Built a Profitable Six-Figure Insurance Business From Maui, Hawaii.", name:"Joey Rodas", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/631dfddc617446f8834b00749729f7ef", title:"$30,000 Sales Weeks", sub:"How Renato Miller Achieved $30,000 Sales Weeks While Building a Successful Team.", name:"Renato Miller", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/bb7f9aaed6694dc589a215795787f209", title:"Remote Career. Home Next.", sub:"How Angela Auspen Built a Remote Sales Career and Is Working Toward Buying Her First Home.", name:"Angela Auspen", thumb:"", length:"" },
+  { video:"https://www.loom.com/share/0f4df68d896e47c88adf3069d5674f2f", title:"Left State Farm. 3x Income.", sub:"How Michael Snyder Left State Farm and Tripled His Income.", name:"Michael Snyder", thumb:"", length:"" },
 ];
 /* ==================================================================== */
 
@@ -214,6 +216,7 @@ const TESTIMONIALS = [
         <div class="tbar"><svg width="11" height="12" viewBox="0 0 16 18"><path d="M15 9 1 17V1z" fill="#fff"/></svg><span>${esc(t.length||'')}</span><span class="track"></span><span class="dots">•••</span></div>`}
       </div>
       ${t.title ? `<h3>${esc(t.title)}</h3>` : ''}
+      ${t.sub ? `<p class="tsub">${esc(t.sub)}</p>` : ''}
       ${t.name ? `<div class="who">${esc(t.name)} · ${COMPANY}</div>` : ''}`;
     const v=card.querySelector('.tvid');
     if(live){ const el=player(t.video,false); el.loading='lazy'; v.appendChild(el); }
