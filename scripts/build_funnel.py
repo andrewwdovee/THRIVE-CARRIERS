@@ -19,7 +19,7 @@ SITE = "https://jointhrivecompanies.com"
 VARIANTS = {
     "isaac": {
         "form_endpoint": "https://script.google.com/macros/s/AKfycbzQFn0CYYOcEdZByv6lCc5nXSsiEYxVzkB_h4KUFCJzwvCLDk-t6WK5glH18mNji-sw/exec",
-        "calendly_url": "",  # Isaac's Calendly link goes here
+        "calendly_url": "https://calendly.com/iparent22/new-meeting?hide_event_type_details=1&hide_gdpr_banner=1",
     },
 }
 
