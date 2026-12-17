@@ -22,7 +22,7 @@ VARIANTS = {
         "calendly_url": "https://calendly.com/iparent22/new-meeting?hide_event_type_details=1&hide_gdpr_banner=1",
     },
     "jason": {
-        "form_endpoint": "",  # Jason's Google Sheet web app URL goes here
+        "form_endpoint": "https://script.google.com/macros/s/AKfycbxbfWvOoWaHwutWcBKHI9wnUfyQ9cDZz-S9u_Lj-eJ3t9dKZ43EWwoXp4IB7KdWlFk/exec",
         "calendly_url": "https://calendly.com/jknappy1013/initial-interview-for-sales-position?hide_event_type_details=1&hide_gdpr_banner=1",
     },
 }
