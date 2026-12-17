@@ -23,7 +23,7 @@ VARIANTS = {
     },
     "jason": {
         "form_endpoint": "",  # Jason's Google Sheet web app URL goes here
-        "calendly_url": "",   # Jason's Calendly link goes here
+        "calendly_url": "https://calendly.com/jknappy1013/initial-interview-for-sales-position?hide_event_type_details=1&hide_gdpr_banner=1",
     },
 }
 
