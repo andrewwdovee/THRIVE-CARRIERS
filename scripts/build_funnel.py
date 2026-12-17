@@ -21,6 +21,10 @@ VARIANTS = {
         "form_endpoint": "https://script.google.com/macros/s/AKfycbxaOQ6TSYkvBwAxq-0vxpqPYGTvvO-410sqsg6DXwizHn33gIfz_n6gnMzKWv67x6_X/exec",
         "calendly_url": "https://calendly.com/iparent22/new-meeting?hide_event_type_details=1&hide_gdpr_banner=1",
     },
+    "jason": {
+        "form_endpoint": "",  # Jason's Google Sheet web app URL goes here
+        "calendly_url": "",   # Jason's Calendly link goes here
+    },
 }
 
 
