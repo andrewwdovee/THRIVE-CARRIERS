@@ -25,6 +25,10 @@ VARIANTS = {
         "form_endpoint": "https://script.google.com/macros/s/AKfycbwTkD-YRUY5UFSuQiVDtKAuocaV_TXSAsHw9eZQiUMXUKC_r5MNu8Cq965hV8s-z2BV/exec",
         "calendly_url": "https://calendly.com/jknappy1013/initial-interview-for-sales-position?hide_event_type_details=1&hide_gdpr_banner=1",
     },
+    "tristan": {
+        "form_endpoint": "",  # Tristan's Google Sheet web app URL goes here
+        "calendly_url": "",   # Tristan's Calendly link goes here
+    },
 }
 
 
